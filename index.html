@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- © 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xgo 3D Space Modeler — v1.0</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+header{padding:14px 16px;background:#1e293b;border-bottom:1px solid #334155}
+h1{font-size:20px;margin:0} p.sub{margin:4px 0 0;color:#94a3b8;font-size:13px}
+main{max-width:980px;margin:0 auto;padding:14px;display:grid;gap:14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px}
+label{font-size:13px;color:#cbd5e1;display:block;margin:8px 0 4px}
+input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:15px}
+button{padding:10px 14px;border-radius:9px;border:0;background:#f97316;color:#fff;font-weight:700;cursor:pointer;margin:4px 4px 4px 0;font-size:14px}
+button.secondary{background:#334155} button.green{background:#16a34a} button.danger{background:#dc2626}
+.row{display:flex;gap:10px;flex-wrap:wrap} .row>*{flex:1;min-width:140px}
+#view3d{width:100%;height:340px;background:#0b1220;border-radius:10px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:20px;background:#334155;cursor:pointer;border:2px solid transparent}
+.chip.selected{border-color:#f97316;background:#7c2d12}
+table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:7px;border-bottom:1px solid #334155;text-align:left}
+#quote,#websitePreview{background:#0f172a;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:14px}
+.notice{font-size:12px;color:#fbbf24;background:#451a03;border:1px solid #92400e;padding:10px;border-radius:8px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar button{margin:0}
+footer{padding:16px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:600px){#view3d{height:280px} h1{font-size:18px}}
+</style></head>
+<body>
+<header><h1>🏠 Xgo 3D Space Modeler</h1><p class="sub">Design a room in 3D, place furniture, get an estimate quote, and preview a client website. Demo only — not architectural plans.</p></header>
+<main>
+<div class="notice">DEMO ONLY — estimates only, not a real quote. Dimensions and layouts are for visualisation, not building or architectural accuracy. No real measurements are guaranteed.</div>
+
+<section class="card"><h2 style="margin-top:0">1. Room</h2>
+<div class="row">
+<div><label for="roomName">Room / project name</label><input id="roomName" value="Living Room — Coolum Beach House"></div>
+<div><label for="roomWidth">Width (m)</label><input id="roomWidth" type="number" min="2" max="30" step="0.5" value="6"></div>
+<div><label for="roomDepth">Depth (m)</label><input id="roomDepth" type="number" min="2" max="30" step="0.5" value="5"></div>
+<div><label for="roomHeight">Wall height (m)</label><input id="roomHeight" type="number" min="2.2" max="5" step="0.1" value="2.7"></div>
+</div>
+<div class="row">
+<div><label for="wallColor">Wall colour</label><input id="wallColor" type="color" value="#e8ddd0"></div>
+<div><label for="floorColor">Floor colour</label><input id="floorColor" type="color" value="#b08968"></div>
+<div><label for="roomStyle">Style</label><select id="roomStyle"><option>Coastal</option><option>Modern</option><option>Hamptons</option><option>Scandi</option><option>Industrial</option></select></div>
+</div>
+<div class="toolbar"><button id="applyRoom">Apply room</button><button id="rotateBtn" class="secondary">⟳ Rotate view</button><button id="zoomIn" class="secondary">＋ Zoom in</button><button id="zoomOut" class="secondary">－ Zoom out</button><span id="viewLabel">View: 45° • Zoom 1.0×</span></div>
+<canvas id="view3d" width="900" height="340" aria-label="3D room view"></canvas>
+<p id="roomSummary">Room: 6 × 5 m • Floor area 30.0 m² • Wall area 59.4 m²</p>
+</section>
+
+<section class="card"><h2 style="margin-top:0">2. Furniture — tap to add, then move it</h2>
+<div class="chips" id="furniturePalette">
+<button class="chip" data-type="sofa" data-w="2.2" data-d="0.9" data-price="1299">🛋️ Sofa — $1,299</button>
+<button class="chip" data-type="table" data-w="1.6" data-d="0.9" data-price="649">🍽️ Dining table — $649</button>
+<button class="chip" data-type="bed" data-w="1.8" data-d="2.1" data-price="1499">🛏️ Bed — $1,499</button>
+<button class="chip" data-type="desk" data-w="1.4" data-d="0.7" data-price="499">💻 Desk — $499</button>
+<button class="chip" data-type="chair" data-w="0.6" data-d="0.6" data-price="189">🪑 Chair — $189</button>
+<button class="chip" data-type="wardrobe" data-w="1.8" data-d="0.6" data-price="999">🚪 Wardrobe — $999</button>
+<button class="chip" data-type="tv" data-w="1.4" data-d="0.4" data-price="899">📺 TV unit — $899</button>
+<button class="chip" data-type="plant" data-w="0.5" data-d="0.5" data-price="89">🪴 Plant — $89</button>
+</div>
+<div class="toolbar"><button id="moveLeft" class="secondary">← Left</button><button id="moveRight" class="secondary">Right →</button><button id="moveUp" class="secondary">↑ Up</button><button id="moveDown" class="secondary">↓ Down</button><button id="rotateItem" class="secondary">Rotate item</button><button id="deleteItem" class="danger">Delete selected</button></div>
+<table><thead><tr><th>Item</th><th>Size</th><th>Position</th><th>Price</th></tr></thead><tbody id="itemList"><tr><td colspan="4">No furniture yet — tap an item above.</td></tr></tbody></table>
+<p id="furnitureTotal">Furniture total: $0 • Items: 0</p>
+</section>
+
+<section class="card"><h2 style="margin-top:0">3. Save / load</h2>
+<div class="toolbar"><button id="saveBtn" class="green">💾 Save design</button><button id="loadBtn" class="secondary">📂 Load saved design</button><button id="exportJson" class="secondary">⬇ Export JSON</button><button id="clearBtn" class="danger">Clear design</button></div>
+<p id="saveStatus">No saved design yet.</p>
+<textarea id="jsonOut" rows="4" placeholder="Exported JSON will appear here…" readonly></textarea>
+</section>
+
+<section class="card"><h2 style="margin-top:0">4. Quote — estimate only</h2>
+<p>Demo prices (AUD): flooring $45/m², painting $30/m² wall, labour $65/hr × 20 hrs, furniture at listed prices. <b>This is an estimate only, not a real quote.</b></p>
+<button id="quoteBtn" class="green">🧾 Generate quote</button>
+<div id="quote">Tap “Generate quote” to see the estimate.</div>
+</section>
+
+<section class="card"><h2 style="margin-top:0">5. Client website preview</h2>
+<p>Generates a simple one-page client website from your design — name, dimensions, style, furniture and quote total.</p>
+<button id="websiteBtn">🌐 Generate website preview</button>
+<div id="websitePreview">Tap “Generate website preview”.</div>
+</section>
+</main>
+<footer>Xgo 3D Space Modeler v1.0 • Original Xgo app • Demo only • No external 3D library — isometric canvas view • No data leaves your device (save uses your browser only)</footer>
+<script>
+var state={name:"Living Room — Coolum Beach House",width:6,depth:5,height:2.7,wall:"#e8ddd0",floor:"#b08968",style:"Coastal",items:[],selected:-1,angle:45,zoom:1};
+var PRICES={sofa:1299,table:649,bed:1499,desk:499,chair:189,wardrobe:999,tv:899,plant:89};
+var LABELS={sofa:"Sofa",table:"Dining table",bed:"Bed",desk:"Desk",chair:"Chair",wardrobe:"Wardrobe",tv:"TV unit",plant:"Plant"};
+function $(id){return document.getElementById(id)}
+function floorArea(){return state.width*state.depth}
+function wallArea(){return 2*(state.width+state.depth)*state.height}
+function furnitureTotal(){return state.items.reduce(function(s,i){return s+i.price},0)}
+function renderSummary(){$("roomSummary").textContent="Room: "+state.width+" × "+state.depth+" m • Floor area "+floorArea().toFixed(1)+" m² • Wall area "+wallArea().toFixed(1)+" m² • Style: "+state.style;$("viewLabel").textContent="View: "+state.angle+"° • Zoom "+state.zoom.toFixed(1)+"×"}
+function selectItem(i){state.selected=i;renderItems();draw()}
+function renderItems(){var tb=$("itemList");if(!state.items.length){tb.innerHTML='<tr><td colspan="4">No furniture yet — tap an item above.</td></tr>'}else{tb.innerHTML=state.items.map(function(it,i){return "<tr onclick=\"selectItem("+i+")\""+(i===state.selected?' style="background:#334155"':"")+"><td>"+LABELS[it.type]+"</td><td>"+it.w+" × "+it.d+" m</td><td>x "+it.x.toFixed(1)+", y "+it.y.toFixed(1)+"</td><td>$"+it.price.toLocaleString()+"</td></tr>"}).join("")}$("furnitureTotal").textContent="Furniture total: $"+furnitureTotal().toLocaleString()+" • Items: "+state.items.length}
+function iso(x,y,z){var a=state.angle*Math.PI/180, s=28*state.zoom; var cx=450, cy=200; var px=cx+(x-y)*Math.cos(a)*s*0.55; var py=cy+(x+y)*Math.sin(a)*s*0.45 - z*s*0.9; return [px,py]}
+function drawBox(x,y,w,d,h,color){var c=$("view3d").getContext("2d"); if(!c) return; var p1=iso(x,y,0),p2=iso(x+w,y,0),p3=iso(x+w,y+d,0),p4=iso(x,y+d,0),p5=iso(x,y,h),p6=iso(x+w,y,h),p7=iso(x+w,y+d,h),p8=iso(x,y+d,h);
+ function poly(pts,fill){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(function(p){c.lineTo(p[0],p[1])});c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle="rgba(0,0,0,.35)";c.stroke()}
+ poly([p4,p3,p7,p8],"#00000022"); poly([p1,p2,p6,p5],color); poly([p2,p3,p7,p6],color); poly([p5,p6,p7,p8],"#ffffff33")}
+function draw(){renderSummary();var c=$("view3d").getContext("2d"); if(!c) return; c.clearRect(0,0,900,340); c.fillStyle="#0b1220"; c.fillRect(0,0,900,340);
+ var f=iso(0,0,0),f2=iso(state.width,0,0),f3=iso(state.width,state.depth,0),f4=iso(0,state.depth,0);
+ c.beginPath();c.moveTo(f[0],f[1]);c.lineTo(f2[0],f2[1]);c.lineTo(f3[0],f3[1]);c.lineTo(f4[0],f4[1]);c.closePath();c.fillStyle=state.floor;c.fill();c.strokeStyle="#fff";c.stroke();
+ // walls (back two)
+ drawBox(0,0,state.width,0.15,state.height,state.wall); drawBox(0,0,0.15,state.depth,state.height,state.wall);
+ state.items.forEach(function(it,i){var col=i===state.selected?"#f97316":"#94a3b8"; drawBox(it.x,it.y,it.w,it.d,it.h||0.8,col); var lbl=iso(it.x+it.w/2,it.y+it.d/2,(it.h||0.8)+0.2); c.fillStyle="#fff";c.font="13px sans-serif";c.textAlign="center";c.fillText(LABELS[it.type],lbl[0],lbl[1])});
+ renderSummary()}
+function addFurniture(type,w,d,price){state.items.push({type:type,w:parseFloat(w),d:parseFloat(d),price:parseFloat(price),x:0.5,y:0.5,h:type==="wardrobe"?2:0.8});state.selected=state.items.length-1;renderItems();draw()}
+document.querySelectorAll("#furniturePalette .chip").forEach(function(ch){ch.addEventListener("click",function(){document.querySelectorAll("#furniturePalette .chip").forEach(function(x){x.classList.remove("selected")});ch.classList.add("selected");addFurniture(ch.dataset.type,ch.dataset.w,ch.dataset.d,ch.dataset.price)})});
+function moveSelected(dx,dy){if(state.selected<0)return;var it=state.items[state.selected];it.x=Math.max(0,Math.min(state.width-it.w,it.x+dx));it.y=Math.max(0,Math.min(state.depth-it.d,it.y+dy));renderItems();draw()}
+$("moveLeft").onclick=function(){moveSelected(-0.5,0)};$("moveRight").onclick=function(){moveSelected(0.5,0)};$("moveUp").onclick=function(){moveSelected(0,-0.5)};$("moveDown").onclick=function(){moveSelected(0,0.5)};
+$("rotateItem").onclick=function(){if(state.selected<0)return;var it=state.items[state.selected];var t=it.w;it.w=it.d;it.d=t;renderItems();draw()};
+$("deleteItem").onclick=function(){if(state.selected<0)return;state.items.splice(state.selected,1);state.selected=-1;renderItems();draw()};
+$("applyRoom").onclick=function(){state.name=$("roomName").value||"Room";state.width=Math.max(2,parseFloat($("roomWidth").value)||6);state.depth=Math.max(2,parseFloat($("roomDepth").value)||5);state.height=Math.max(2.2,parseFloat($("roomHeight").value)||2.7);state.wall=$("wallColor").value;state.floor=$("floorColor").value;state.style=$("roomStyle").value;draw()};
+$("rotateBtn").onclick=function(){state.angle=(state.angle+45)%360;draw()};
+$("zoomIn").onclick=function(){state.zoom=Math.min(2,state.zoom+0.2);draw()};
+$("zoomOut").onclick=function(){state.zoom=Math.max(0.5,state.zoom-0.2);draw()};
+$("saveBtn").onclick=function(){try{localStorage.setItem("xgo-3d-design",JSON.stringify(state));$("saveStatus").textContent="Saved at "+new Date().toLocaleTimeString()+" — "+state.items.length+" items."}catch(e){$("saveStatus").textContent="Save failed: "+e.message}};
+$("loadBtn").onclick=function(){try{var raw=localStorage.getItem("xgo-3d-design");if(!raw){$("saveStatus").textContent="No saved design found.";return}var s=JSON.parse(raw);state=s;state.selected=-1;$("roomName").value=state.name;$("roomWidth").value=state.width;$("roomDepth").value=state.depth;$("roomHeight").value=state.height;$("wallColor").value=state.wall;$("floorColor").value=state.floor;$("roomStyle").value=state.style;renderItems();draw();$("saveStatus").textContent="Loaded saved design — "+state.items.length+" items."}catch(e){$("saveStatus").textContent="Load failed: "+e.message}};
+$("exportJson").onclick=function(){$("jsonOut").value=JSON.stringify(state,null,2)};
+$("clearBtn").onclick=function(){state.items=[];state.selected=-1;renderItems();draw();$("saveStatus").textContent="Design cleared (saved copy kept in browser until you save again)."};
+function quoteText(){var fl=floorArea()*45, wl=wallArea()*30, lab=65*20, furn=furnitureTotal(), total=fl+wl+lab+furn;
+ return "XGO 3D SPACE MODELER — ESTIMATE ONLY (not a real quote)\nProject: "+state.name+"\nStyle: "+state.style+" • Room "+state.width+" × "+state.depth+" m, "+state.height+" m high\nFloor area: "+floorArea().toFixed(1)+" m² • Wall area: "+wallArea().toFixed(1)+" m²\n\nFlooring ($45/m²): $"+fl.toFixed(2)+"\nPainting ($30/m² wall): $"+wl.toFixed(2)+"\nLabour ($65/hr × 20 hrs): $"+lab.toFixed(2)+"\nFurniture ("+state.items.length+" items): $"+furn.toLocaleString()+"\n--------------------------------\nESTIMATED TOTAL (AUD): $"+total.toLocaleString(undefined,{minimumFractionDigits:2})+"\n\nEstimate only — prices are demo prices. Get a real quote from a licensed builder / designer before spending."}
+$("quoteBtn").onclick=function(){$("quote").textContent=quoteText()};
+$("websiteBtn").onclick=function(){var items=state.items.map(function(i){return "• "+LABELS[i.type]+" — "+i.w+" × "+i.d+" m — $"+i.price}).join("\n")||"• No furniture yet";
+ $("websitePreview").textContent="— CLIENT WEBSITE PREVIEW —\n"+state.name+"\nStyle: "+state.style+"\nRoom: "+state.width+" × "+state.depth+" m • Floor "+floorArea().toFixed(1)+" m²\n\nFurniture:\n"+items+"\n\nEstimated total: $"+(floorArea()*45+wallArea()*30+1300+furnitureTotal()).toLocaleString()+" AUD (estimate only)\n\nDesigned with Xgo 3D Space Modeler • Contact your designer to confirm."};
+renderItems();draw();
+</script><footer class="xgo-copyright" style="text-align:center;font-size:12px;opacity:.7;padding:12px;">© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.</footer>
+</body></html>
